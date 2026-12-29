@@ -565,6 +565,7 @@
       transform: translateY(-6px);
     }
 
+    /* Focus Immersion — driven by active session state across all viewports */
     body[data-focus-immersed="true"] .top-bar,
     body[data-focus-immersed="true"] .world-pill,
     body[data-focus-immersed="true"] .greeting-block,
@@ -603,14 +604,84 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: min(310px, 78vw);
-      height: min(310px, 78vw);
-      transition: transform 360ms var(--ease-calm);
+      aspect-ratio: 1 / 1;
+      width: min(310px, 78vw, 72vh);
+      height: min(310px, 78vw, 72vh);
+      width: min(310px, 78vw, 72dvh);
+      height: min(310px, 78vw, 72dvh);
+      transition: transform 360ms var(--ease-calm),
+                  width 280ms var(--ease-calm),
+                  height 280ms var(--ease-calm);
     }
 
     body[data-focus-view="true"] .timer-stage {
-      width: min(310px, 78vw);
-      height: min(310px, 78vw);
+      width: min(310px, 78vw, 72vh);
+      height: min(310px, 78vw, 72vh);
+      width: min(310px, 78vw, 72dvh);
+      height: min(310px, 78vw, 72dvh);
+    }
+
+    /* Immersive Focus View — Split Screen & Short Windows ONLY */
+    @media (max-height: 560px) {
+      body[data-focus-immersed="true"] {
+        overflow: hidden;
+      }
+
+      body[data-focus-immersed="true"] .timer-stage {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        z-index: 30;
+        width: min(290px, 76vw, 74vh);
+        height: min(290px, 76vw, 74vh);
+        width: min(290px, 76vw, 74dvh);
+        height: min(290px, 76vw, 74dvh);
+      }
+
+      body[data-focus-immersed="true"] .timer-glass {
+        border-color: transparent;
+        box-shadow: none;
+        padding: 12px;
+        gap: 0;
+      }
+
+      html[data-theme="dark"] body[data-focus-immersed="true"] .timer-glass {
+        border-color: transparent;
+        box-shadow: none;
+      }
+
+      body[data-focus-immersed="true"] .session-badge,
+      body[data-focus-immersed="true"] .timer-sub {
+        opacity: 0;
+        pointer-events: none;
+        max-height: 0;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        transition: opacity var(--motion-smooth) var(--ease-calm);
+      }
+
+      body[data-focus-immersed="true"] .timer-display {
+        font-size: clamp(1.9rem, min(11vw, 18vh), 4.2rem);
+        font-size: clamp(1.9rem, min(11vw, 18dvh), 4.2rem);
+      }
+
+      body[data-focus-immersed="true"][data-controls-revealed="true"] .action-stack {
+        position: fixed;
+        left: 50%;
+        bottom: max(12px, env(safe-area-inset-bottom, 12px));
+        transform: translateX(-50%) translateY(0);
+        z-index: 35;
+        width: min(320px, calc(100% - 24px));
+      }
+
+      body[data-focus-immersed="true"]:not([data-controls-revealed="true"]) .action-stack {
+        position: fixed;
+        left: 50%;
+        bottom: max(12px, env(safe-area-inset-bottom, 12px));
+        transform: translateX(-50%) translateY(8px);
+        z-index: 35;
+      }
     }
 
     /* Subtle Completion Celebration (pure CSS, zero libraries) */
@@ -1338,7 +1409,13 @@
     .world-card {
       overflow: hidden;
       padding: 0;
+    }
+
+    .world-card,
+    .future-note {
+      width: 100%;
       max-width: 560px;
+      margin-inline: auto;
     }
 
     .world-preview {
@@ -1897,6 +1974,9 @@
       display: none;
       flex-direction: column;
       justify-content: space-between;
+      gap: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: max(20px, env(safe-area-inset-top, 20px)) 24px max(28px, env(safe-area-inset-bottom, 28px));
     }
 
@@ -1911,6 +1991,7 @@
       max-width: 520px;
       width: 100%;
       margin: 0 auto;
+      flex-shrink: 0;
     }
 
     .onboarding-body {
@@ -1975,6 +2056,37 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+      flex-shrink: 0;
+    }
+
+    @media (max-height: 520px) {
+      .onboarding-screen {
+        justify-content: flex-start;
+        gap: 12px;
+        padding: max(12px, env(safe-area-inset-top, 12px)) 20px max(16px, env(safe-area-inset-bottom, 16px));
+      }
+
+      .onboarding-body {
+        gap: 10px;
+      }
+
+      .onboarding-art {
+        width: 96px;
+        height: 96px;
+      }
+
+      .onboarding-title {
+        font-size: 1.35rem;
+      }
+
+      .onboarding-desc {
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .onboarding-footer {
+        gap: 10px;
+      }
     }
 
     /* Toast */
@@ -2729,7 +2841,9 @@
         dataCleared: 'تم مسح سجل الجلسات',
         notifEnabled: 'تم تفعيل الإشعارات المحلية',
         notifDenied: 'تعذر تفعيل الإشعارات في المتصفح',
+        storageError: 'تعذر حفظ البيانات محليًا. قد تكون مساحة التخزين ممتلئة أو محظورة.',
         days: ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'],
+        daysShort: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'],
         months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
       },
       en: {
@@ -2865,6 +2979,7 @@
         dataCleared: 'Session history cleared',
         notifEnabled: 'Notifications enabled',
         notifDenied: 'Notifications unavailable or denied',
+        storageError: 'Could not save data locally. Storage may be full or restricted.',
         days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
         months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
       }
@@ -2888,11 +3003,19 @@
           return fallback;
         }
       },
+      _warned: false,
       set(key, value) {
         try {
           localStorage.setItem(key, JSON.stringify(value));
+          this._warned = false;
           return true;
         } catch (e) {
+          if (!this._warned) {
+            this._warned = true;
+            if (typeof showToast === 'function' && typeof t === 'function') {
+              showToast(t().storageError);
+            }
+          }
           return false;
         }
       }
@@ -3100,6 +3223,7 @@
     let revealTimeout = null;
     let celebrationShownForId = null;
     let celebrationTimeout = null;
+    let completeModalTimeout = null;
     let onboardIndex = 0;
     let confirmCallback = null;
     let setupDraftMode = 'focus';
@@ -3123,19 +3247,44 @@
       });
     }
 
+    function sanitizeActiveTimer(raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+      const validModes = ['focus', 'short', 'long'];
+      const validStatuses = ['ready', 'running', 'paused', 'completed'];
+      const fallbackDur = settings.defaultDuration || 25;
+      const rawPlanned = Number(raw.plannedMinutes);
+      const plannedMinutes = (Number.isFinite(rawPlanned) && rawPlanned >= 5 && rawPlanned <= 120)
+        ? Math.round(rawPlanned)
+        : fallbackDur;
+      const rawRemaining = Number(raw.remainingMs);
+      const rawTarget = Number(raw.targetEndTime);
+      const rawStarted = Number(raw.startedAt);
+      return {
+        id: typeof raw.id === 'string' && raw.id ? raw.id : null,
+        mode: validModes.includes(raw.mode) ? raw.mode : 'focus',
+        status: validStatuses.includes(raw.status) ? raw.status : 'ready',
+        plannedMinutes,
+        remainingMs: (Number.isFinite(rawRemaining) && rawRemaining >= 0) ? rawRemaining : plannedMinutes * 60 * 1000,
+        startedAt: (Number.isFinite(rawStarted) && rawStarted > 0) ? rawStarted : null,
+        targetEndTime: (Number.isFinite(rawTarget) && rawTarget > 0) ? rawTarget : null,
+        taskName: typeof raw.taskName === 'string' ? raw.taskName : '',
+        recorded: Boolean(raw.recorded)
+      };
+    }
+
     function restoreTimer() {
-      const saved = StorageService.get(StorageService.KEYS.active, null);
+      const saved = sanitizeActiveTimer(StorageService.get(StorageService.KEYS.active, null));
       if (!saved) {
         timerState.plannedMinutes = settings.defaultDuration || 25;
         timerState.remainingMs = timerState.plannedMinutes * 60 * 1000;
         return;
       }
-      timerState.id = saved.id || null;
-      timerState.mode = saved.mode || 'focus';
-      timerState.plannedMinutes = Number(saved.plannedMinutes) || settings.defaultDuration || 25;
-      timerState.startedAt = saved.startedAt || null;
-      timerState.taskName = saved.taskName || '';
-      timerState.recorded = Boolean(saved.recorded);
+      timerState.id = saved.id;
+      timerState.mode = saved.mode;
+      timerState.plannedMinutes = saved.plannedMinutes;
+      timerState.startedAt = saved.startedAt;
+      timerState.taskName = saved.taskName;
+      timerState.recorded = saved.recorded;
 
       if (saved.status === 'running' && saved.targetEndTime) {
         const left = saved.targetEndTime - Date.now();
@@ -3248,11 +3397,15 @@
         immersedActive = false;
         setControlsRevealed(false);
         renderTimerUI();
-      }, 1550);
+      }, 2300);
     }
 
     function beginSession(mode, minutes, taskName) {
       if (timerState.status === 'running') return; // Prevent double timer
+      if (completeModalTimeout) {
+        clearTimeout(completeModalTimeout);
+        completeModalTimeout = null;
+      }
       if (settings.soundEnabled) AudioService.unlock();
       const safeMin = Math.min(120, Math.max(5, Math.round(Number(minutes) || 25)));
       timerState.id = genId();
@@ -3312,6 +3465,10 @@
       focusViewActive = false;
       immersedActive = false;
       setControlsRevealed(false);
+      if (completeModalTimeout) {
+        clearTimeout(completeModalTimeout);
+        completeModalTimeout = null;
+      }
       if (celebrationTimeout) {
         clearTimeout(celebrationTimeout);
         celebrationTimeout = null;
@@ -3388,14 +3545,30 @@
 
       renderAll();
       announceStatus(t().completeTitle);
+      if (completeModalTimeout) {
+        clearTimeout(completeModalTimeout);
+        completeModalTimeout = null;
+      }
+      const reduceMotionActive = Boolean(settings.reduceMotion) ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (!fromRestore && record.mode === 'focus' && record.status === 'completed') {
         triggerCompletionCelebration(record.id);
+        if (reduceMotionActive) {
+          openCompleteModal(record);
+        } else {
+          completeModalTimeout = setTimeout(() => {
+            completeModalTimeout = null;
+            if (timerState.status === 'completed' && timerState.id === record.id) {
+              openCompleteModal(record);
+            }
+          }, 2200);
+        }
       } else {
         immersedActive = false;
         setControlsRevealed(false);
         renderTimerUI();
+        openCompleteModal(record);
       }
-      openCompleteModal(record);
     }
 
     /* ============================================
@@ -3614,7 +3787,7 @@
             <div class="bar-track">
               <div class="bar-fill" style="height:${pct}%;"></div>
             </div>
-            <span class="bar-day">${dict.days[d.dayIndex]}</span>
+            <span class="bar-day">${(dict.daysShort || dict.days)[d.dayIndex]}</span>
           </div>
         `;
       }).join('');
@@ -4271,6 +4444,13 @@
             e.preventDefault();
             first.focus();
           }
+        }
+      });
+
+      // Save active/paused timer state defensively before Android/browser recreates or hides the page
+      window.addEventListener('pagehide', () => {
+        if (timerState.status === 'running' || timerState.status === 'paused') {
+          persistTimer();
         }
       });
 
